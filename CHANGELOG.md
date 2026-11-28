@@ -1,5 +1,55 @@
 # KENKERN — CHANGELOG
 
+## v0.1.32 — HARNESS E PORTÕES DE QUALIDADE NO CI (sem funcionalidade nova no app)
+
+> Rodada de CI, testes e documentos. A Release v0.1.32 SÓ nasce pelo workflow,
+> em tag, com Portão 1 + Portão 2 + REPORT.md verdes (HARNESS.md §4: release
+> manual é proibida). Falha em qualquer portão = nenhum APK publicado.
+
+### HARNESS.md (fonte única das regras; qualquer IA lê antes de agir)
+- Papéis (usuário / implementador / arquiteto), linguagem (a LISTA COMPLETA
+  de palavras proibidas está no HARNESS.md §2: afirmação com prova ou
+  "NÃO VERIFICADO" + como verificar), definição de PRONTO
+  (CI nos dois portões, teste que nasceu vermelho, checagem no Diagnóstico,
+  strings en/pt; VALIDADO só no aparelho), modelo de relatório e de prompt,
+  os erros conhecidos da IA com o antídoto e o orçamento de esforço (5 CIs
+  vermelhos → BLOQUEADA, causa registrada). Linkado de ROADMAP.md,
+  PROGRESS.md e README.
+
+### Portão 1 (rápido, bloqueia sempre)
+- Compilação, testes de JVM, lint sem erros novos e i18n (existentes) +
+  RATCHET: `gates/baseline.json` com classes de teste, @Test JVM,
+  @Test androidTest, checagens do Diagnóstico e @Ignore — diminuir FALHA;
+  subir exige atualizar o baseline no MESMO commit.
+- Regra "reproduzir antes de corrigir": commit `fix`/`corrige` precisa tocar
+  arquivo de TESTE (`app/src/test`, `app/src/androidTest` ou
+  `app/src/testShared`); se o commit muda `app/src/main`, os testes novos
+  rodam NO PAI e pelo menos um TEM que falhar ("teste não reproduz o bug"
+  caso contrário). Commit só de teste não tem prova do pai — a reprodução é
+  a execução vermelha no histórico do CI (limite do §5, DECISIONS.md).
+- Detector de palavras proibidas (CHANGELOG/PROGRESS/TESTES_PENDENTES/
+  DECISIONS/REPORT com arquivo e linha) e de arquivos obrigatórios citados
+  no ROADMAP.md.
+
+### Portão 2 (emulador, bloqueia a Release)
+- Emulador API 34 x86_64 (swiftshader_indirect) no ubuntu-22.04, com sonda
+  de KVM, cache do AVD e limite de 25 min; SEM KVM, alternativa Robolectric
+  com o MESMO conteúdo (corpo compartilhado `FluxoReal`).
+- 3 androidTest pelo caminho da interface: criar projeto (nome digitado) +
+  árvore F2 + `project.kenkern`; script de cada modelo não vazio + digitar
+  no editor; um Nick de cada kind criável na Hierarquia (ui.* vai para o
+  TELAR); Play 120 ticks do Coletar moedas + Stop; salvar/fechar/reabrir
+  idêntico; Diagnóstico INTEIRO (GPU = AVISO no emulador); física FIS-1
+  esperado-falhar com ID e prazo v0.1.33.
+- Capturas do emulador como artifacts do CI.
+
+### CI-RESUMO e Release
+- Cada execução gera `CI-RESUMO.md` (≤40 linhas: versão e hash, resultado de
+  cada portão, 10 primeiras linhas de erro por falha, contagens contra o
+  baseline, "GATES ALTERADOS" em vermelho quando o commit toca `.github/`,
+  `gates/` ou HARNESS.md), anexado à Release e ao resumo da execução.
+
+
 ## v0.1.31 — FECHAR ARQUIVOS: painel Projeto (F3), importar de qualquer pasta (F4), referências estáveis (F5) + checagens (F7), identidade da build (F8) e os extras X1/X2/X3
 
 > Rodada de ARQUIVOS da Fase 2. 90 classes de teste, 528 testes JVM, Diagnóstico
